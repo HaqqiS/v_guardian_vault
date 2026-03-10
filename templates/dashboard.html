@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard - V-Guardian</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Segoe UI", sans-serif;
+      }
+      body {
+        background: #0f0c29;
+        color: white;
+        padding: 40px;
+      }
+      .container {
+        max-width: 1000px;
+        margin: auto;
+      }
+      .glass-header {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        padding: 20px;
+        border-radius: 15px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 20px;
+      }
+      .glass-card {
+        background: rgba(255, 255, 255, 0.03);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 15px;
+        padding: 20px;
+        transition: transform 0.3s;
+      }
+      .glass-card:hover {
+        transform: translateY(-5px);
+        background: rgba(255, 255, 255, 0.07);
+      }
+      .type-badge {
+        font-size: 10px;
+        background: #4e54c8;
+        padding: 4px 8px;
+        border-radius: 5px;
+        text-transform: uppercase;
+      }
+      .data-label {
+        color: #888;
+        font-size: 12px;
+        margin-top: 10px;
+      }
+      .data-value {
+        font-family: "Courier New", Courier, monospace;
+        color: #00d4ff;
+      }
+      .logout-btn {
+        color: #ff4b2b;
+        text-decoration: none;
+        font-size: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="glass-header">
+        <h2>Vault Dashboard</h2>
+        <a href="/logout" class="logout-btn">Lock Vault</a>
+      </div>
+
+      <!-- Form Tambah Credential -->
+      <div class="glass-card" style="margin-bottom: 30px">
+        <h3>Tambah Credential</h3>
+        <form method="POST" style="margin-top: 10px">
+          <select name="type" id="type" required onchange="toggleTypeFields()" style="width: 100%; padding: 10px; margin-bottom: 10px">
+            <option value="web">Web</option>
+            <option value="app">App</option>
+          </select>
+          <input type="text" name="title" placeholder="Title" required />
+          <input type="text" name="cred_username" placeholder="Username" required />
+          <input type="password" name="cred_password" placeholder="Password" required />
+          <input type="text" name="url" id="url_field" placeholder="URL (untuk Web)" />
+          <input type="text" name="package_name" id="package_field" placeholder="Package Name (untuk App)" style="display: none" />
+          <button type="submit">Tambah</button>
+        </form>
+      </div>
+
+      <div class="grid">
+        {% for item in items %}
+        <div class="glass-card">
+          <span class="type-badge">{{ item.type if item.type is defined else '-' }}</span>
+          <h3 style="margin-top: 10px">{{ item.title if item.title is defined else '-' }}</h3>
+
+          <div class="data-label">Username</div>
+          <div>{{ item.username if item.username is defined else '-' }}</div>
+
+          <div class="data-label">Password (Decrypted)</div>
+          <div class="data-value">{{ item.decrypted_pwd if item.decrypted_pwd is defined else '-' }}</div>
+
+          {% if item.type is defined and item.type == 'web' %}
+          <div class="data-label">URL</div>
+          <div style="font-size: 13px; color: #aaa">{{ item.url if item.url is defined else '-' }}</div>
+          {% elif item.package_name is defined %}
+          <div class="data-label">Package</div>
+          <div style="font-size: 13px; color: #aaa">{{ item.package_name }}</div>
+          {% endif %}
+
+          <form method="POST" action="/delete/{{ item.id }}" style="display: inline">
+            <button type="submit" style="background: #ff4b2b; margin-top: 10px">Hapus</button>
+          </form>
+          <a href="/edit/{{ item.id }}" style="margin-left: 10px; color: #00d4ff">Edit</a>
+        </div>
+        {% endfor %}
+      </div>
+
+      <script>
+        function toggleTypeFields() {
+          var type = document.getElementById("type").value;
+          document.getElementById("url_field").style.display = type === "web" ? "" : "none";
+          document.getElementById("package_field").style.display = type === "app" ? "" : "none";
+        }
+        window.onload = toggleTypeFields;
+      </script>
+    </div>
+  </body>
+</html>
